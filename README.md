@@ -11,7 +11,8 @@ cyperstereo-capture-ui/
 ├── CyperstereoSDK/                  # 随附的最小驱动依赖(源自官方 CyperstereoSDK, GPLv3)
 │   ├── LICENSE                      # GPL-3.0 全文
 │   ├── ros2/src/data_cap/           # data_cap ROS 2 驱动包(capture_image_imu 节点)
-│   └── src/usb/uvc/                 # 驱动编译所需的 UVC 头文件与 Linux v4l2 实现
+│   ├── src/usb/uvc/                 # 驱动编译所需的 UVC 头文件与 Linux v4l2 实现
+│   └── scripts/                     # 相机系统调优脚本(x86 / OrangePi)
 ├── stereo_ui/                       # ament_python 采集上位机包(MIT)
 │   ├── package.xml
 │   ├── setup.py                     # console_scripts: stereo_ui, mock_publisher
@@ -40,10 +41,13 @@ cyperstereo-capture-ui/
 可选系统调优（采集前执行一次，`--now` 不改 GRUB、不重启）：
 
 ```bash
+# x86 主机
 sudo bash CyperstereoSDK/scripts/setup_x86linux_camera.sh --now
+# OrangePi / ARM 主机
+sudo bash CyperstereoSDK/scripts/setup_orangepi_camera.sh --now
 ```
 
-> 注：本独立仓库仅随附 `data_cap` 编译所需的最小 UVC 文件，未包含完整 SDK 的 `scripts/` 目录；如需该脚本，可从 [CyperstereoSDK](https://github.com/Cyperstereo/CyperstereoSDK) 获取。
+不加 `--now` 时脚本会修改 GRUB 启动参数，需重启后生效。
 
 ## 快速开始
 
@@ -96,6 +100,13 @@ QT_QPA_PLATFORM=offscreen python3 tests/test_ui_e2e.py
 ```
 
 该测试需要 `mock_publisher` 或真实驱动正在发布数据，覆盖：数据流入 → 状态轮询 → 录制/停止 → 摘要校验 → 环境清理。
+
+## 常见问题
+
+- **打开相机后驱动状态红/黄**：查看日志区驱动输出；多为相机被占用（先关闭其它取流程序）或权限不足（确认在 `video` 组）。
+- **数据发布灯不亮但驱动正常**：ISP 预热需几秒，稍候；四目 SKU 帧率受 CPU 影响。
+- **录制按钮提示「没有可录制的话题」**：说明 `/cam0` `/cam1` `/imu0` 均无发布者，先打开相机（或运行 `./run_mock.sh`）。
+- **启动时出现 NumPy 2.x 与 `cv_bridge` 的 `_ARRAY_API not found` 告警**：ROS 2 Humble 的 `cv_bridge` 使用 NumPy 1.x ABI 编译，若环境中通过 pip 升级到了 NumPy 2.x 会出现该告警。执行 `python3 -m pip install 'numpy<2'` 降级后重启即可；Ubuntu 22.04 系统自带的 `python3-numpy`（1.21.x）不受影响。
 
 ## 许可与致谢
 

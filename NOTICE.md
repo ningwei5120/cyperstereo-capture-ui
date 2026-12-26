@@ -5,7 +5,8 @@
 `CyperstereoSDK/` 目录中的以下文件取自 [CyperstereoSDK](https://github.com/Cyperstereo/CyperstereoSDK)，版权归原作者所有，按 GNU General Public License v3.0 发布（见 `CyperstereoSDK/LICENSE` 及根目录 `LICENSE`）：
 
 - `ros2/src/data_cap/`：`data_cap` ROS 2 驱动包（`capture_image_imu` 节点），相对 include 路径保持不变；
-- `src/usb/uvc/`：`data_cap` 编译所需的最小 UVC 头文件与 Linux `uvc-v4l2.cc` 实现。
+- `src/usb/uvc/`：`data_cap` 编译所需的最小 UVC 头文件与 Linux `uvc-v4l2.cc` 实现；
+- `scripts/`：`setup_x86linux_camera.sh` 与 `setup_orangepi_camera.sh` 相机系统调优脚本。
 
 这些文件在复制时未做功能性修改。原始 `data_cap/package.xml` 中的 `<license>TODO</license>` 按上游仓库的 GPLv3 许可理解。
 
